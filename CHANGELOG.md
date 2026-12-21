@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.1.1 — 2026-12-21
+### Fixed
+
+- Saving or applying a draft that switched an entry to a type with a Document field threw
+  "Invalid field handle". The check for whether the file had changed read the field from the
+  saved entry, whose old type didn't have it. A file the saved entry doesn't hold now counts as
+  new and is checked like any other.
+
 ## 5.1.0 — 2026-10-09
 ### Added
 

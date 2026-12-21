@@ -181,7 +181,18 @@ class DocumentField extends Field
         }
 
         $stored = Craft::$app->getElements()->getElementById($id, get_class($element), $element->siteId);
-        $value = $stored?->getFieldValue($this->handle);
+
+        // The saved element may not carry this field at all: a draft that switches an entry to a
+        // type with this field validates against a canonical entry of the old type, whose layout
+        // doesn't have it. getFieldValue() throws for a handle its layout lacks, so ask the layout,
+        // and check it's this field and not another that happens to share the handle there.
+        $field = $stored?->getFieldLayout()?->getFieldByHandle($this->handle);
+
+        if (!$field || $field->id !== $this->id) {
+            return null;
+        }
+
+        $value = $stored->getFieldValue($this->handle);
 
         return $value instanceof InlineDocument ? $value->assetId : null;
     }
